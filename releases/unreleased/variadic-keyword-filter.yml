@@ -1,0 +1,6 @@
+title: 'Filter keyword candidates for callables with positional variadic arguments'
+category: fixed
+notes: >
+    find_signature_parameters no longer forwards unrelated keyword candidates
+    to callables that accept *args but not **kwargs. This avoids unexpected
+    keyword argument errors when invoking a callable with the returned parameters.

@@ -88,7 +88,9 @@ def find_signature_parameters(
     for param in signature_params:
         name = param.name
 
-        if str(param).startswith("*"):
+        if param.kind == inspect.Parameter.VAR_POSITIONAL:
+            continue
+        elif param.kind == inspect.Parameter.VAR_KEYWORD:
             add_all = True
         elif name in candidates:
             exec_params[name] = candidates[name]

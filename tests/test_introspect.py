@@ -143,6 +143,52 @@ class TestFindSignatureParameters(unittest.TestCase):
         found = find_signature_parameters(FakeCallable.test, params, excluded=excluded)
         self.assertDictEqual(found, expected)
 
+    def test_variadic_positional_parameters(self):
+        """Variadic positional arguments do not accept extra keyword arguments."""
+
+        def target(a, *args, limit=10):
+            return a, args, limit
+
+        candidates = {"a": 1, "limit": 5, "unused": 3, "args": (2,)}
+        found = find_signature_parameters(target, candidates)
+
+        self.assertDictEqual(found, {"a": 1, "limit": 5})
+        self.assertEqual(target(**found), (1, (), 5))
+
+    def test_variadic_positional_parameters_with_defaults(self):
+        """Optional keyword-only arguments keep their defaults when omitted."""
+
+        def target(*args, limit=10):
+            return args, limit
+
+        found = find_signature_parameters(target, {"unused": 3})
+
+        self.assertDictEqual(found, {})
+        self.assertEqual(target(**found), ((), 10))
+
+    def test_variadic_positional_and_keyword_parameters(self):
+        """Callables accepting **kwargs still receive extra candidates."""
+
+        def target(a, *args, **kwargs):
+            return a, args, kwargs
+
+        candidates = {"a": 1, "extra": 2}
+        found = find_signature_parameters(target, candidates)
+
+        self.assertDictEqual(found, candidates)
+        self.assertEqual(target(**found), (1, (), {"extra": 2}))
+
+    def test_required_keyword_only_parameter_with_args(self):
+        """A variadic positional parameter does not hide required parameters."""
+
+        def target(*args, required):
+            pass
+
+        with self.assertRaises(AttributeError) as e:
+            find_signature_parameters(target, {"unused": 3})
+
+        self.assertEqual(e.exception.args[1], "required")
+
     def test_attribute_error(self):
         """Test if it raises an exception for not found parameters."""
 
