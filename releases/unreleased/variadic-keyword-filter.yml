@@ -1,0 +1,10 @@
+---
+title: Fix keyword filtering for callables accepting *args
+category: fixed
+author: khushalx <khushaldangar29@gmail.com>
+issue: 85
+notes: >
+  `find_signature_parameters` no longer forwards unrelated keyword
+  candidates to callables that accept *args but not **kwargs. This avoids
+  unexpected keyword argument errors when calling a function with the
+  returned parameters.

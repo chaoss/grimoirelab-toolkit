@@ -66,7 +66,9 @@ def find_signature_parameters(
     """Find on a set of candidates the parameters needed to execute a callable.
 
     Returns a dictionary with the `candidates` found on `callable_`.
-    For variadic signatures a shallow copy of `candidates` is returned.
+    For callables that accept arbitrary keyword arguments (`**kwargs`),
+    a shallow copy of all `candidates` is returned. Variadic positional
+    arguments (`*args`) are ignored.
     When any of the required parameters of a callable is not found,
     it raises a `AttributeError` exception. A signature parameter
     whitout a default value is considered as required.
@@ -88,7 +90,9 @@ def find_signature_parameters(
     for param in signature_params:
         name = param.name
 
-        if str(param).startswith("*"):
+        if param.kind == inspect.Parameter.VAR_POSITIONAL:
+            continue
+        elif param.kind == inspect.Parameter.VAR_KEYWORD:
             add_all = True
         elif name in candidates:
             exec_params[name] = candidates[name]
