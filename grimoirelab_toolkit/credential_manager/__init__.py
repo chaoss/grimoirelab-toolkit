@@ -34,7 +34,7 @@ from .exceptions import (
     HashicorpVaultError,
     InvalidCredentialsError,
 )
-from .hc_manager import HashicorpManager
+from .hc_manager import HashicorpManager, OpenBaoManager
 
 __all__ = [
     "BitwardenCLIError",
@@ -47,6 +47,7 @@ __all__ = [
     "InvalidCredentialsError",
     "ManagerParameter",
     "ManagerSpec",
+    "OpenBaoManager",
     "Secret",
     "available_managers",
     "create_credential_manager",

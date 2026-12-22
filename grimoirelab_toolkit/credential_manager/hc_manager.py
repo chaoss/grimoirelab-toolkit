@@ -144,3 +144,43 @@ class HashicorpManager(CredentialManager):
         """
         secret_data = secret.get("data", {}).get("data", {})
         return secret_data.get(field_name)
+
+
+class OpenBaoManager(HashicorpManager):
+    """Retrieve credentials from OpenBao.
+
+    OpenBao is a free software fork of HashiCorp Vault that keeps
+    its API, so this manager works like `HashicorpManager`.
+    Secrets are read from a KV version 2 secrets engine.
+    """
+
+    NAME = "openbao"
+    TITLE = "OpenBao"
+    PREFIX = "openbao"
+    EXTRA = "openbao-manager"
+
+    def __init__(
+        self,
+        url: Annotated[str, "OpenBao URL"],
+        token: Annotated[str, Secret("OpenBao authentication token")],
+        certificate: Annotated[
+            str | bool | None, "Path to CA certificate for OpenBao TLS verification"
+        ] = None,
+        mount_point: Annotated[
+            str, "Path where the KV version 2 secrets engine is mounted"
+        ] = DEFAULT_MOUNT_POINT,
+    ):
+        """
+        Creates OpenBaoManager object using token authentication
+
+        :param str url: The URL of OpenBao
+        :param str token: The access token for authentication
+        :param Union[str, bool, None] certificate: TLS verification setting. Either a boolean to indicate whether TLS
+            verification should be performed, a string pointing at the CA bundle to use for
+            verification
+        :param str mount_point: Path where the KV version 2 secrets engine is mounted.
+            Secrets are read relative to this path.
+
+        :raises CredentialManagerError: when hvac is not installed
+        """
+        super().__init__(url, token, certificate=certificate, mount_point=mount_point)
