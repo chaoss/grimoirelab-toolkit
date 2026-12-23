@@ -26,6 +26,7 @@ from grimoirelab_toolkit.credential_manager import (
     CredentialManagerError,
     HashicorpManager,
     ManagerSpec,
+    OpenBaoManager,
     Secret,
     available_managers,
     create_credential_manager,
@@ -98,6 +99,33 @@ class TestAvailableManagers(unittest.TestCase):
                 (
                     "certificate",
                     "Path to CA certificate for HashiCorp Vault TLS verification",
+                    False,
+                    False,
+                    None,
+                ),
+                (
+                    "mount_point",
+                    "Path where the KV version 2 secrets engine is mounted",
+                    False,
+                    False,
+                    "secret",
+                ),
+            ],
+        )
+
+        bao = specs["openbao"]
+        self.assertEqual(bao.title, "OpenBao")
+        self.assertEqual(bao.prefix, "openbao")
+        self.assertEqual(bao.extra, "openbao-manager")
+        self.assertIs(bao.manager_class, OpenBaoManager)
+        self.assertListEqual(
+            [(p.name, p.help, p.required, p.secret, p.default) for p in bao.parameters],
+            [
+                ("url", "OpenBao URL", True, False, None),
+                ("token", "OpenBao authentication token", True, True, None),
+                (
+                    "certificate",
+                    "Path to CA certificate for OpenBao TLS verification",
                     False,
                     False,
                     None,
@@ -227,6 +255,35 @@ class TestCreateCredentialManager(unittest.TestCase):
             url="http://vault-url", token="vtoken", verify="/ca.crt"
         )
 
+    @patch(HC_MANAGER_HVAC)
+    def test_openbao(self, mock_hvac):
+        """Test whether an OpenBao manager is created."""
+
+        manager = create_credential_manager(
+            "openbao",
+            url="http://openbao-url",
+            token="btoken",
+            certificate="/ca.crt",
+            mount_point="grimoirelab",
+        )
+
+        self.assertIsInstance(manager, OpenBaoManager)
+        self.assertEqual(manager.mount_point, "grimoirelab")
+        mock_hvac.Client.assert_called_once_with(
+            url="http://openbao-url", token="btoken", verify="/ca.crt"
+        )
+
+    @patch(HC_MANAGER_HVAC)
+    def test_openbao_default_values(self, mock_hvac):
+        """Test whether an OpenBao manager is created with the default values."""
+
+        manager = create_credential_manager("openbao", url="http://openbao-url", token="btoken")
+
+        self.assertEqual(manager.mount_point, "secret")
+        mock_hvac.Client.assert_called_once_with(
+            url="http://openbao-url", token="btoken", verify=None
+        )
+
     def test_manager_defined_outside(self):
         """Test whether a manager defined outside the toolkit is created."""
 
@@ -297,6 +354,17 @@ class TestCreateCredentialManager(unittest.TestCase):
             self.assertRaisesRegex(CredentialManagerError, expected),
         ):
             create_credential_manager("hashicorp", url="http://vault-url", token="vtoken")
+
+        expected = (
+            "'openbao' credential manager is not available; "
+            r"install it with 'grimoirelab-toolkit\[openbao-manager\]'"
+        )
+
+        with (
+            patch(HC_MANAGER_HVAC, None),
+            self.assertRaisesRegex(CredentialManagerError, expected),
+        ):
+            create_credential_manager("openbao", url="http://openbao-url", token="btoken")
 
 
 if __name__ == "__main__":

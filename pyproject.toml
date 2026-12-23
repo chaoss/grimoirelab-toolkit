@@ -43,6 +43,7 @@ hvac = { version = "^2.3.0", optional = true }
 
 [tool.poetry.extras]
 hashicorp-manager = ["hvac"]
+openbao-manager = ["hvac"]
 
 [tool.poetry.group.dev.dependencies]
 coverage = "^7.2.3"

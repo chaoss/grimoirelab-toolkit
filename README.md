@@ -226,6 +226,27 @@ hc_manager = HashicorpManager("https://vault.example.com", "your_token", mount_p
 github_secret = hc_manager.get_secret("github")
 ```
 
+### OpenBao
+
+[OpenBao](https://openbao.org/) is a free software fork of HashiCorp Vault
+that keeps its API. `OpenBaoManager` works like `HashicorpManager` and takes
+the same parameters, including `mount_point`. It also uses the hvac library:
+
+ 1. From PyPI (pip): pip install "grimoirelab-toolkit[openbao-manager]"
+ 2. From the repository, for development (Poetry): poetry install -E openbao-manager
+
+```python
+from grimoirelab_toolkit.credential_manager import OpenBaoManager
+
+
+bao_manager = OpenBaoManager("https://openbao.example.com", "your_token")
+
+# Reads the secret 'secret/github'
+github_secret = bao_manager.get_secret("github")
+```
+
+Secrets and responses have the same format as in HashiCorp Vault.
+
 #### Response format
 
 When calling `get_secret(item_name)`, the method returns a JSON object with the following structure:
@@ -357,6 +378,7 @@ for name, spec in available_managers().items():
     print(name, [param.name for param in spec.parameters])
 # bitwarden ['client_id', 'client_secret', 'master_password']
 # hashicorp ['url', 'token', 'certificate', 'mount_point']
+# openbao ['url', 'token', 'certificate', 'mount_point']
 
 manager = create_credential_manager(
     "hashicorp",
@@ -423,6 +445,7 @@ dependencies are missing.
 
 - **Bitwarden**: requires `bw` CLI on `PATH` (no Python package needed)
 - **HashiCorp**: requires `hvac` (`poetry install -E hashicorp-manager`)
+- **OpenBao**: requires `hvac` (`poetry install -E openbao-manager`)
 
 ## License
 
