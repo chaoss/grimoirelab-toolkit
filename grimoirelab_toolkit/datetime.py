@@ -163,7 +163,7 @@ def str_to_datetime(ts: str) -> datetime.datetime:
 
         return dt
 
-    except ValueError:
+    except (ValueError, OverflowError):
         raise InvalidDateError(date=str(ts))
 
 

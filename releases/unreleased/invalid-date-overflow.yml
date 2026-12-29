@@ -1,0 +1,8 @@
+---
+title: Report out-of-range dates as invalid dates
+category: fixed
+author: Shahab <356607967+mshahabyousaf-art@users.noreply.github.com>
+issue: 90
+notes: >
+  Date strings whose values exceed the supported datetime range now
+  raise InvalidDateError instead of an unexpected OverflowError.
