@@ -181,6 +181,19 @@ class TestStrToDatetime(unittest.TestCase):
         self.assertRaises(InvalidDateError, str_to_datetime, "2001-13-01")
         self.assertRaises(InvalidDateError, str_to_datetime, "2001-04-31")
 
+    def test_date_overflow(self):
+        """Out-of-range dates and UTC conversions must raise InvalidDateError."""
+
+        for value in (
+            "9999999999-01-01",
+            "9999-12-31 23:59:59 -0100",
+            "0001-01-01 00:00:00 +0100",
+        ):
+            with self.subTest(value=value):
+                with self.assertRaises(InvalidDateError) as ex:
+                    str_to_datetime(value)
+                self.assertEqual(str(ex.exception), f"{value} is not a valid date")
+
     def test_invalid_format(self):
         """Check whether it fails with invalid formats."""
 
