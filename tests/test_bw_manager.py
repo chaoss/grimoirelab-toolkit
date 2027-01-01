@@ -18,6 +18,7 @@
 #     Alberto Ferrer Sánchez (alberefe@gmail.com)
 #
 
+import os
 import unittest
 from unittest.mock import MagicMock, call, patch
 
@@ -98,6 +99,8 @@ class TestBitwardenManager(unittest.TestCase):
         with self.assertRaises(InvalidCredentialsError):
             manager.login()
 
+        self.assertFalse(os.path.exists(manager._appdata_dir))
+
     @patch("grimoirelab_toolkit.credential_manager.bw_manager.subprocess.run")
     @patch("grimoirelab_toolkit.credential_manager.bw_manager.shutil.which")
     def test_unlock_failure(self, mock_which, mock_run):
@@ -107,6 +110,7 @@ class TestBitwardenManager(unittest.TestCase):
         mock_run.side_effect = [
             MagicMock(returncode=0, stdout="Logged in!", stderr=""),  # login
             MagicMock(returncode=1, stderr="Unlock failed", stdout=""),  # unlock
+            MagicMock(returncode=0, stdout="Logged out!", stderr=""),  # logout
         ]
 
         manager = BitwardenManager(self.client_id, self.client_secret, self.master_password)
@@ -115,6 +119,10 @@ class TestBitwardenManager(unittest.TestCase):
             manager.login()
 
         self.assertIn("Failed to unlock vault", str(context.exception))
+
+        self.assertEqual(mock_run.call_args[0][0], ["/usr/bin/bw", "logout"])
+        self.assertIsNone(manager.session_key)
+        self.assertFalse(os.path.exists(manager._appdata_dir))
 
     @patch("grimoirelab_toolkit.credential_manager.bw_manager.subprocess.run")
     @patch("grimoirelab_toolkit.credential_manager.bw_manager.shutil.which")

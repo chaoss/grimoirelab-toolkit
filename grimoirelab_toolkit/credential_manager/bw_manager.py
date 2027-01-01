@@ -110,6 +110,9 @@ class BitwardenManager(CredentialManager):
         Use the API authentication key to log in and unlock the vault. After it,
         it will obtain a session key that will be used by to access the vault.
 
+        If it fails, the session is closed and the temporary appdata directory
+        is removed, so there is no need to call `logout`.
+
         :returns: The session key for the current Bitwarden session.
 
         :raises InvalidCredentialsError: If invalid credentials are provided
@@ -128,10 +131,15 @@ class BitwardenManager(CredentialManager):
         if login_result.returncode != 0:
             error_msg = login_result.stderr.strip() if login_result.stderr else "Unknown error"
             logger.error("Error logging in with API key: %s", error_msg)
+            shutil.rmtree(self._appdata_dir, ignore_errors=True)
             raise InvalidCredentialsError("Invalid API credentials provided for Bitwarden")
 
         # After login, we need to unlock the vault to get a session key
-        self.session_key = self._unlock_vault()
+        try:
+            self.session_key = self._unlock_vault()
+        except BitwardenCLIError:
+            self.logout()
+            raise
 
         return self.session_key
 

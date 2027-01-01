@@ -1,0 +1,12 @@
+---
+title: Close Bitwarden sessions when the login fails
+category: fixed
+author: Abhijit Bhattacharjee <110410268+Proxyy587@users.noreply.github.com>
+issue: null
+notes: >
+  When Bitwarden accepted the API key but the vault could not
+  be unlocked, for example because the master password was wrong,
+  the session was left open and its data was kept in a temporary
+  directory. Now, the session is closed and the directory is
+  removed. The directory is also removed when the API key is
+  not valid.
